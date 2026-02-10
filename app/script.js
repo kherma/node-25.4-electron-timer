@@ -1,10 +1,10 @@
-import React from 'react';
+import React, { useMemo, useState, useRef, useEffect } from 'react';
 import { render } from 'react-dom';
 
-const state = {
-  status: 'off', // off, work, rest
-  time: 0,
-  timer: null,
+const formatTime = (seconds) => {
+  const minutes = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 };
 
 const Description = () => (
@@ -22,7 +22,41 @@ const Description = () => (
 );
 
 const App = () => {
-  const { status, time } = state;
+  const [status, setStatus] = useState('off');
+  const [time, setTime] = useState(0);
+  const [timer, setTimer] = useState(null);
+  const statusRef = useRef(status);
+
+  const formattedTime = useMemo(() => formatTime(time), [time]);
+
+  useEffect(() => {
+    statusRef.current = status;
+  }, [status]);
+
+  const startTimer = () => {
+    setTime(1200);
+    setStatus('work');
+
+    const interval = setInterval(() => {
+      setTime((prevTime) => {
+        const newTime = prevTime - 1;
+
+        if (newTime === 0) {
+          if (statusRef.current === 'work') {
+            setStatus('rest');
+            return 20;
+          } else if (statusRef.current === 'rest') {
+            setStatus('work');
+            return 1200;
+          }
+        }
+
+        return newTime;
+      });
+    }, 1000);
+
+    setTimer(interval);
+  };
 
   return (
     <div>
@@ -33,13 +67,13 @@ const App = () => {
       {status === 'work' && <img src='./images/work.png' />}
       {status === 'rest' && <img src='./images/rest.png' />}
 
-      {status !== 'off' && (
-        <div className='timer'>
-          {Math.floor(time / 60)}:{String(time % 60).padStart(2, '0')}
-        </div>
-      )}
+      {status !== 'off' && <div className='timer'>{formattedTime}</div>}
 
-      {status === 'off' && <button className='btn'>Start</button>}
+      {status === 'off' && (
+        <button className='btn' onClick={startTimer}>
+          Start
+        </button>
+      )}
       {status !== 'off' && <button className='btn'>Stop</button>}
       <button className='btn btn-close'>X</button>
     </div>
