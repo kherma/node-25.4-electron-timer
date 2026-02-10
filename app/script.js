@@ -21,48 +21,47 @@ const Description = () => (
   </div>
 );
 
+// const WORK_TIME = 20 * 60;
+const WORK_TIME = 5;
+const REST_TIME = 5;
+
 const App = () => {
   const [status, setStatus] = useState('off');
   const [time, setTime] = useState(0);
-  const [timer, setTimer] = useState(null);
-  const statusRef = useRef(status);
+  const timerRef = useRef(null);
 
   const formattedTime = useMemo(() => formatTime(time), [time]);
 
   useEffect(() => {
-    statusRef.current = status;
-  }, [status]);
+    if (status === 'off') return;
 
-  const startTimer = () => {
-    setTime(1200);
-    setStatus('work');
-
-    const interval = setInterval(() => {
-      setTime((prevTime) => {
-        const newTime = prevTime - 1;
-
-        if (newTime === 0) {
+    timerRef.current = setInterval(() => {
+      setTime((t) => {
+        if (t <= 1) {
           playBell();
-          if (statusRef.current === 'work') {
+          if (status === 'work') {
             setStatus('rest');
-            return 20;
-          } else if (statusRef.current === 'rest') {
+            return REST_TIME;
+          } else {
             setStatus('work');
-            return 1200;
+            return WORK_TIME;
           }
         }
-
-        return newTime;
+        return t - 1;
       });
     }, 1000);
 
-    setTimer(interval);
+    return () => clearInterval(timerRef.current);
+  }, [status]);
+
+  const startTimer = () => {
+    setStatus('work');
+    setTime(WORK_TIME);
   };
 
   const stopTimer = () => {
-    clearInterval(timer);
-    setTime(0);
     setStatus('off');
+    setTime(0);
   };
 
   const closeApp = () => {
