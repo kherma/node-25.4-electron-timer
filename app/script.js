@@ -42,6 +42,7 @@ const App = () => {
         const newTime = prevTime - 1;
 
         if (newTime === 0) {
+          playBell();
           if (statusRef.current === 'work') {
             setStatus('rest');
             return 20;
@@ -66,6 +67,11 @@ const App = () => {
 
   const closeApp = () => {
     window.close();
+  };
+
+  const playBell = () => {
+    const audio = new Audio('./sounds/bell.wav');
+    audio.play();
   };
 
   return (
