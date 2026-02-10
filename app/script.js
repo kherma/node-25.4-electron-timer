@@ -58,6 +58,16 @@ const App = () => {
     setTimer(interval);
   };
 
+  const stopTimer = () => {
+    clearInterval(timer);
+    setTime(0);
+    setStatus('off');
+  };
+
+  const closeApp = () => {
+    window.close();
+  };
+
   return (
     <div>
       <h1>Protect your eyes</h1>
@@ -74,8 +84,14 @@ const App = () => {
           Start
         </button>
       )}
-      {status !== 'off' && <button className='btn'>Stop</button>}
-      <button className='btn btn-close'>X</button>
+      {status !== 'off' && (
+        <button className='btn' onClick={stopTimer}>
+          Stop
+        </button>
+      )}
+      <button className='btn btn-close' onClick={closeApp}>
+        X
+      </button>
     </div>
   );
 };
